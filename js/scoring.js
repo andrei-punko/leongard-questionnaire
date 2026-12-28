@@ -58,21 +58,84 @@ function calculateScores(answers) {
   return { complete: true, missing: [], scales };
 }
 
-/** Проверка: каждый вопрос входит в ключ */
+/** Проверка целостности данных: вопросы, ключ шкал и описания */
 function validateKeyCoverage() {
-  const covered = new Set();
-  for (const scale of SCALES) {
-    for (const q of scale.yes) {
-      if (covered.has(`q${q}`)) return { ok: false, reason: `Дубликат для вопроса ${q}` };
-      covered.add(`q${q}`);
+  if (!Array.isArray(QUESTIONS) || !Array.isArray(SCALES)) {
+    return { ok: false, reason: 'Данные вопросов или шкал не загружены' };
+  }
+
+  const expectedIds = new Set();
+  for (let i = 1; i <= 88; i += 1) {
+    expectedIds.add(i);
+  }
+
+  const questionIds = new Set();
+  for (const question of QUESTIONS) {
+    if (!question || !Number.isInteger(question.id)) {
+      return { ok: false, reason: 'Некорректный id вопроса' };
     }
-    for (const q of scale.no) {
-      if (covered.has(`q${q}`)) return { ok: false, reason: `Дубликат для вопроса ${q}` };
-      covered.add(`q${q}`);
+    if (questionIds.has(question.id)) {
+      return { ok: false, reason: `Дубликат вопроса ${question.id}` };
+    }
+    if (!expectedIds.has(question.id)) {
+      return { ok: false, reason: `Вопрос ${question.id} вне диапазона 1–88` };
+    }
+    questionIds.add(question.id);
+  }
+  if (questionIds.size !== 88) {
+    return { ok: false, reason: `Найдено ${questionIds.size} из 88 вопросов` };
+  }
+
+  const covered = new Set();
+  const scaleIds = new Set();
+  for (const scale of SCALES) {
+    if (!scale || !Number.isInteger(scale.id)) {
+      return { ok: false, reason: 'Некорректный id шкалы' };
+    }
+    if (scaleIds.has(scale.id)) {
+      return { ok: false, reason: `Дубликат шкалы ${scale.id}` };
+    }
+    scaleIds.add(scale.id);
+
+    for (const field of ['yes', 'no']) {
+      if (!Array.isArray(scale[field])) {
+        return { ok: false, reason: `Шкала ${scale.id}: поле ${field} должно быть массивом` };
+      }
+      for (const q of scale[field]) {
+        if (!Number.isInteger(q) || !expectedIds.has(q)) {
+          return { ok: false, reason: `Шкала ${scale.id}: некорректный вопрос ${q}` };
+        }
+        if (covered.has(q)) {
+          return { ok: false, reason: `Дубликат для вопроса ${q}` };
+        }
+        covered.add(q);
+      }
     }
   }
   if (covered.size !== 88) {
     return { ok: false, reason: `Покрыто ${covered.size} из 88 вопросов` };
   }
+
+  if (typeof ACCENTUATION_DESCRIPTIONS !== 'undefined') {
+    const described = new Set();
+    for (const item of ACCENTUATION_DESCRIPTIONS) {
+      if (!item || !Number.isInteger(item.scaleId)) {
+        return { ok: false, reason: 'Некорректная запись описания акцентуации' };
+      }
+      if (described.has(item.scaleId)) {
+        return { ok: false, reason: `Дубликат описания для шкалы ${item.scaleId}` };
+      }
+      if (!scaleIds.has(item.scaleId)) {
+        return { ok: false, reason: `Описание для неизвестной шкалы ${item.scaleId}` };
+      }
+      described.add(item.scaleId);
+    }
+    for (const id of scaleIds) {
+      if (!described.has(id)) {
+        return { ok: false, reason: `Нет описания для шкалы ${id}` };
+      }
+    }
+  }
+
   return { ok: true };
 }

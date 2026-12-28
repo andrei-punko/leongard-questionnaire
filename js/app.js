@@ -8,6 +8,8 @@
   const validationMessage = document.getElementById('validation-message');
   const resetBtn = document.getElementById('reset-btn');
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const keyCheck = validateKeyCoverage();
+  const questionnaireReady = keyCheck.ok;
 
   function getScrollBehavior() {
     return reducedMotionQuery.matches ? 'auto' : 'smooth';
@@ -159,6 +161,7 @@
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!questionnaireReady) return;
     clearHighlights();
     const answers = collectAnswers();
     const result = calculateScores(answers);
@@ -182,9 +185,12 @@
     window.scrollTo({ top: 0, behavior: getScrollBehavior() });
   });
 
-  const check = validateKeyCoverage();
-  if (!check.ok) {
-    console.error('Ошибка ключа опросника:', check.reason);
+  if (!questionnaireReady) {
+    console.error('Ошибка ключа опросника:', keyCheck.reason);
+    validationMessage.textContent = `Не удалось проверить данные опросника: ${keyCheck.reason}. Результаты недоступны.`;
+    validationMessage.hidden = false;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
   }
 
   renderQuestions();

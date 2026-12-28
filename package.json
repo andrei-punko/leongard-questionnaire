@@ -1,0 +1,10 @@
+{
+  "name": "leongard-questionnaire",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Веб-версия характерологического опросника К. Леонгарда",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}
