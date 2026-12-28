@@ -2,10 +2,16 @@
   const form = document.getElementById('questionnaire');
   const questionsList = document.getElementById('questions-list');
   const resultsSection = document.getElementById('results');
+  const resultsTitle = document.getElementById('results-title');
   const resultsBody = document.getElementById('results-body');
   const accentuationsBody = document.getElementById('accentuations-body');
   const validationMessage = document.getElementById('validation-message');
   const resetBtn = document.getElementById('reset-btn');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function getScrollBehavior() {
+    return reducedMotionQuery.matches ? 'auto' : 'smooth';
+  }
 
   function renderQuestions() {
     const fragment = document.createDocumentFragment();
@@ -21,8 +27,6 @@
 
       const options = document.createElement('div');
       options.className = 'question-options';
-      options.setAttribute('role', 'radiogroup');
-      options.setAttribute('aria-label', `Вопрос ${q.id}`);
 
       options.appendChild(createRadio(q.id, 'yes', 'Да'));
       options.appendChild(createRadio(q.id, 'no', 'Нет'));
@@ -91,7 +95,11 @@
     validationMessage.hidden = false;
     const first = document.getElementById(`question-${missing[0]}`);
     if (first) {
-      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      first.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
+      const firstRadio = first.querySelector('input[type="radio"]');
+      if (firstRadio) {
+        firstRadio.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -145,7 +153,8 @@
     }
     renderAccentuationsTable(scales);
     resultsSection.hidden = false;
-    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resultsSection.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+    resultsTitle.focus({ preventScroll: true });
   }
 
   form.addEventListener('submit', (event) => {
@@ -170,7 +179,7 @@
     form.reset();
     clearHighlights();
     clearResults();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: getScrollBehavior() });
   });
 
   const check = validateKeyCoverage();
