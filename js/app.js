@@ -124,6 +124,12 @@
     }
   }
 
+  function clearResults() {
+    resultsSection.hidden = true;
+    resultsBody.innerHTML = '';
+    accentuationsBody.innerHTML = '';
+  }
+
   function renderResults(scales) {
     resultsBody.innerHTML = '';
     for (const row of scales) {
@@ -154,12 +160,16 @@
     renderResults(result.scales);
   });
 
+  form.addEventListener('change', () => {
+    if (!resultsSection.hidden) {
+      clearResults();
+    }
+  });
+
   resetBtn.addEventListener('click', () => {
     form.reset();
     clearHighlights();
-    resultsSection.hidden = true;
-    resultsBody.innerHTML = '';
-    accentuationsBody.innerHTML = '';
+    clearResults();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
