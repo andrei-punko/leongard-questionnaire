@@ -250,15 +250,15 @@ tr:last-child td {
   border-bottom: none;
 }
 
-.level-norm td:last-child {
+#results-body tr.level-norm td:last-child {
   color: var(--norm);
 }
 
-.level-tendency td:last-child {
+#results-body tr.level-tendency td:last-child {
   color: var(--tendency);
 }
 
-.level-accent td:last-child {
+#results-body tr.level-accent td:last-child {
   color: var(--accent-level);
   font-weight: 500;
 }
