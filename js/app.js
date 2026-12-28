@@ -1,3 +1,8 @@
+/*
+ * Скрипты подключаются как обычные файлы (без ES-модулей), чтобы опросник
+ * работал при открытии index.html через file://. Поэтому данные и функции
+ * из data.js, descriptions.js и scoring.js доступны в глобальной области.
+ */
 (function initLeonhardQuestionnaire() {
   const form = document.getElementById('questionnaire');
   const questionsList = document.getElementById('questions-list');
@@ -58,10 +63,17 @@
     return wrapper;
   }
 
+  /**
+   * Экранирует спецсимволы для вставки в HTML-разметку, включая атрибуты.
+   * HTML собирается вручную только из доверенной разметки и экранированных данных.
+   */
   function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function collectAnswers() {
@@ -172,9 +184,21 @@
     renderResults(result.scales);
   });
 
-  form.addEventListener('change', () => {
+  form.addEventListener('change', (event) => {
     if (!resultsSection.hidden) {
       clearResults();
+    }
+
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.type === 'radio') {
+      const item = target.closest('.question-item.unanswered');
+      if (item) {
+        item.classList.remove('unanswered');
+      }
+      if (!questionsList.querySelector('.question-item.unanswered')) {
+        validationMessage.hidden = true;
+        validationMessage.textContent = '';
+      }
     }
   });
 

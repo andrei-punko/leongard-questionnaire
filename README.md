@@ -7,7 +7,7 @@
 
 ## Запуск онлайн
 
-Откройте [опросник онлайн](https://andrei-punko.github.io/leongard-questionnaire/) или
+Откройте [опросник онлайн](https://andrei-punko.github.io/leongard-questionnaire/).
 
 ## Запуск локально
 
